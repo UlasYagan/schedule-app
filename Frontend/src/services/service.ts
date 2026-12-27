@@ -25,10 +25,7 @@ export const getTodoTaskById = async (id: number): Promise<ITodoTasks> => {
  * Get Todo Tasks with params
  * @returns ITodoTasks[]
  */
-export const getTodoTasksWithParams = async (
-  todoName: string,
-  todoDate: string
-): Promise<ITodoTasks[]> => {
+export const getTodoTasksWithParams = async (todoName: string, todoDate: string): Promise<ITodoTasks[]> => {
   return new Promise(async (resolve, reject) => {
     try {
       const url = `/todotasklistwithparams?todoName=${todoName}&todoDate=${todoDate}`;
@@ -77,16 +74,10 @@ export const addTodoTask = async (entity: ITodoTasks): Promise<ITodoTasks> => {
  * @param entity
  * @returns ITodoTasks
  */
-export const editTodoTask = async (
-  id: number,
-  entity: ITodoTasks
-): Promise<ITodoTasks> => {
+export const editTodoTask = async (id: number, entity: ITodoTasks): Promise<ITodoTasks> => {
   return new Promise(async (resolve, reject) => {
     try {
-      const result: ITodoTasks = await edit<ITodoTasks>(
-        `/todotasklist/${id}`,
-        entity
-      );
+      const result: ITodoTasks = await edit<ITodoTasks>(`/todotasklist/${id}`, entity);
       return resolve(result);
     } catch (err) {
       return reject(err);

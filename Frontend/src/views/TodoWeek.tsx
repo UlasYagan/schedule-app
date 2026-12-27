@@ -17,12 +17,17 @@ import {
   format,
   startOfWeek,
 } from "date-fns";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ITodos, ITodoTasks } from "../common/interfaces";
 import { SuCheckBox } from "../core/components/SuCheckBox";
 import { getTodos, getTodoTasks } from "../services/service";
+import { ISuNotificationHandles, SuNotification } from "../core/components/SuNotification";
+import { ISuLoadingHandles, SuLoading } from "../core/components/SuLoading";
 
 const TodoWeek = () => {
+  const refSuNotification = useRef<ISuNotificationHandles>(null);
+  const refLoading = useRef<ISuLoadingHandles>(null);
+    
   const currentDate = new Date();
 
   const firstDayOfWeek = startOfWeek(currentDate);
@@ -39,15 +44,24 @@ const TodoWeek = () => {
 
   useEffect(() => {
     let isSubscribed = true;
-    const data = async () => {
-      const result = await getTodos();
-      setTodoListResult(result);
+    const fetchTodos = async () => {
+      try {
+        refLoading.current!.showLoading();
+        
+        const result = await getTodos();
+        setTodoListResult(result);
 
-      const tasks = await getTodoTasks();
-      setTodoTasksResult(tasks);
+        const tasks = await getTodoTasks();
+        setTodoTasksResult(tasks);
+    } catch (err) {
+        console.error("Error fetching todos:", err);
+        refSuNotification.current!.error("Failed to fetch todos. Please try again.");
+      } finally {
+        refLoading.current!.hideLoading();
+      }
     };
     if (isSubscribed) {
-      data();
+      fetchTodos();
     }
     return () => {
       isSubscribed = false;
@@ -133,6 +147,9 @@ const TodoWeek = () => {
           </Grid>
         );
       })}
+
+      <SuNotification ref={refSuNotification} />
+      <SuLoading ref={refLoading} />
     </>
   );
 };

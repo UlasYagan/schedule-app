@@ -37,12 +37,12 @@ const TodoList = () => {
       refLoading.current!.showLoading();
 
       let isSubscribed = true;
-      const data = async () => {
+      const fetchTodos = async () => {
         const result = await getTodos();
         setTodoListResult(result);
       };
       if (isSubscribed) {
-        data();
+        fetchTodos();
         refLoading.current!.hideLoading();
       }
       return () => {

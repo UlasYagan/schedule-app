@@ -164,18 +164,14 @@ app.get("/api/todolist", (req, res) => {
   const sql = "SELECT * FROM TodoList";
   try {
     db.all(sql, [], (err, rows) => {
-      if (err) {
-        throw err;
-      }
+      if (err) return next(err);
 
       let content = JSON.stringify(rows);
       res.send(content);
       res.status(200);
     });
   } catch (err) {
-    console.log(err);
-    res.status(467);
-    res.send(`{"code: 467, "status":"${err.message}"}`);
+    next(err);
   }
 });
 
